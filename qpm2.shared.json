@@ -1,0 +1,87 @@
+{
+  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.shared.schema.json",
+  "config": {
+    "configVersion": "2.0.0",
+    "id": "song-details",
+    "version": "1.0.5",
+    "additionalData": {
+      "description": "",
+      "author": "",
+      "license": "",
+      "url": "https://github.com/bsq-ports/SongDetails"
+    },
+    "workspace": {
+      "scripts": {
+        "build": [
+          "pwsh ./scripts/build.ps1 -release"
+        ],
+        "clean": [
+          "pwsh ./scripts/build.ps1 -clean"
+        ],
+        "copy": [
+          "pwsh ./scripts/copy.ps1"
+        ],
+        "log": [
+          "pwsh ./scripts/log.ps1"
+        ],
+        "qmod": [
+          "qpm2 qmod zip"
+        ]
+      },
+      "ndk": "^30.0.16248370",
+      "outBinaries": [
+        "build/libsongdetails.so"
+      ],
+      "toolchainOut": "toolchain.json",
+      "cmake": true
+    },
+    "qmod": {
+      "output": "SongDetails.qmod",
+      "template": "mod.template.json",
+      "searchDirs": [
+        "./build",
+        "./extern/libs"
+      ],
+      "includeFiles": [],
+      "id": "song-details"
+    },
+    "dependencies": {
+      "libcurl": {
+        "versionRange": "^8.23.0",
+        "qmod": "required"
+      },
+      "paper2_scotland2": {
+        "versionRange": "^4.8.1",
+        "qmod": "required"
+      }
+    },
+    "devDependencies": {},
+    "dependenciesDirectory": "extern",
+    "sharedDirectory": "shared"
+  },
+  "restoredDependencies": {
+    "fmt": {
+      "restoredVersion": "12.2.1",
+      "qpkgChecksum": "918012cba1ed2c388ffab91a7bf66e101d0afea8581f0aad9d971097f4217e7d",
+      "restoredBinaries": [],
+      "restoredEnv": {}
+    },
+    "libcurl": {
+      "restoredVersion": "8.23.0",
+      "qpkgChecksum": "b39f6f8468b9e51d8098c57b04c00c9a9a8c921a137052eb7ceaf1f33357a40e",
+      "restoredBinaries": [
+        "build/libcurl.so"
+      ],
+      "restoredEnv": {}
+    },
+    "paper2_scotland2": {
+      "restoredVersion": "4.8.1",
+      "qpkgChecksum": "da6439e3f0f09384cdcf95ee5329ad990ae8d0f96b0e661b093231a955b21f75",
+      "restoredBinaries": [
+        "build/arm64-v8a/libpaper2_scotland2.so"
+      ],
+      "restoredEnv": {}
+    }
+  },
+  "env": {}
+}

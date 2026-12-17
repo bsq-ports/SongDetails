@@ -1,0 +1,55 @@
+{
+  "configVersion": "2.0.0",
+  "id": "song-details",
+  "version": "1.0.5",
+  "additionalData": {
+    "url": "https://github.com/bsq-ports/SongDetails"
+  },
+  "workspace": {
+    "scripts": {
+      "build": [
+        "pwsh ./scripts/build.ps1 -release"
+      ],
+      "clean": [
+        "pwsh ./scripts/build.ps1 -clean"
+      ],
+      "qmod": [
+        "qpm2 qmod zip"
+      ],
+      "copy": [
+        "pwsh ./scripts/copy.ps1"
+      ],
+      "log": [
+        "pwsh ./scripts/log.ps1"
+      ]
+    },
+    "ndk": "^30.0.16248370",
+    "outBinaries": [
+      "build/libsongdetails.so"
+    ],
+    "toolchainOut": "toolchain.json",
+    "cmake": true
+  },
+  "qmod": {
+    "id": "song-details",
+    "template": "mod.template.json",
+    "output": "SongDetails.qmod",
+    "searchDirs": [
+      "./build",
+      "./extern/libs"
+    ],
+    "includeFiles": []
+  },
+  "dependencies": {
+    "libcurl": {
+      "versionRange": "^8.23.0",
+      "qmod": "required"
+    },
+    "paper2_scotland2": {
+      "versionRange": "^4.8.1",
+      "qmod": "required"
+    }
+  },
+  "dependenciesDirectory": "extern",
+  "sharedDirectory": "shared"
+}

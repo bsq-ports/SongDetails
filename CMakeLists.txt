@@ -1,138 +1,60 @@
 cmake_minimum_required(VERSION 3.22)
 
-include(${CMAKE_CURRENT_LIST_DIR}/cmake/quest.cmake)
+file(READ "${CMAKE_CURRENT_LIST_DIR}/qpm2.json" QPM_MANIFEST)
+string(JSON PACKAGE_VERSION GET "${QPM_MANIFEST}" version)
 
-# get the vcpkg dir from env variables
-if(EXISTS $ENV{VCPKG_ROOT})
-    set(VCPKG_ROOT $ENV{VCPKG_ROOT})
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/ndkpath.txt")
+    file(STRINGS "${CMAKE_CURRENT_LIST_DIR}/ndkpath.txt" ANDROID_NDK_PATH LIMIT_COUNT 1)
+elseif(DEFINED ENV{ANDROID_NDK_HOME})
+    set(ANDROID_NDK_PATH "$ENV{ANDROID_NDK_HOME}")
 else()
-    MESSAGE(ERROR "Please define the environment variable VCPKG_ROOT with the root to your vcpkg install!")
+    message(FATAL_ERROR "Run qpm2 ndk resolve before configuring")
 endif()
+file(TO_CMAKE_PATH "${ANDROID_NDK_PATH}" ANDROID_NDK_PATH)
+set(CMAKE_TOOLCHAIN_FILE "${ANDROID_NDK_PATH}/build/cmake/android.toolchain.cmake")
+set(ANDROID_PLATFORM 24)
+set(ANDROID_ABI arm64-v8a)
+set(ANDROID_STL c++_static)
+set(ANDROID_USE_LEGACY_TOOLCHAIN_FILE OFF)
 
-# vcpkg config. Must be before project
-message("VCPKG $ENV{VCPKG_ROOT}")
+if(NOT EXISTS "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+    message(FATAL_ERROR "Set VCPKG_ROOT to your vcpkg checkout")
+endif()
+# vcpkg's Android triplet must use the NDK selected by QPM2.
+set(ENV{ANDROID_NDK_HOME} "${ANDROID_NDK_PATH}")
+set(ENV{ANDROID_NDK_ROOT} "${ANDROID_NDK_PATH}")
 set(VCPKG_TARGET_TRIPLET arm64-android)
-set(VCPKG_CHAINLOAD_TOOLCHAIN_FILE ${CMAKE_ANDROID_NDK}/build/cmake/android.toolchain.cmake)
-set(VCPKG_MANIFEST_DIR ${CMAKE_SOURCE_DIR})
-set(VCPKG_INSTALLED_DIR ${CMAKE_SOURCE_DIR}/vcpkg_installed)
-string(REPLACE "\\" "/" VCPKG_ROOT_WINDOWS_FIX $ENV{VCPKG_ROOT})
-set(CMAKE_TOOLCHAIN_FILE ${VCPKG_ROOT_WINDOWS_FIX}/scripts/buildsystems/vcpkg.cmake)
+set(VCPKG_CHAINLOAD_TOOLCHAIN_FILE "${CMAKE_TOOLCHAIN_FILE}")
+set(VCPKG_INSTALLED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg_installed" CACHE PATH "vcpkg installation")
+file(TO_CMAKE_PATH "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CMAKE_TOOLCHAIN_FILE)
 
-project(${PACKAGE_ID} VERSION ${PACKAGE_VERSION})
-
-# c++ standard
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED 20)
+project(songdetails LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
-set(CMAKE_VISIBILITY_INLINES_HIDDEN 1)
+set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 
-# define that stores the actual source directory
-set(SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
-set(COMPILE_ID songdetails)
-
-# compile options used
-add_compile_options(-frtti -fPIE -fPIC -fexceptions)
-
-# Stop leaking library symbols
-add_link_options(-Wl,--exclude-libs,ALL)
-
-if(${CMAKE_BUILD_TYPE} STREQUAL "RELEASE" OR ${CMAKE_BUILD_TYPE} STREQUAL "RelWithDebInfo" OR ${CMAKE_BUILD_TYPE} STREQUAL "MinSizeRel")
-    
-    # Better optimizations
-    add_compile_options(-O3)
-
-    # LTO
-    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)
-    add_compile_options(-flto)
-endif()
-
-# compile definitions used
-add_compile_definitions(VERSION=\"${PACKAGE_VERSION}\")
-add_compile_definitions(MOD_ID=\"${PACKAGE_ID}\")
-add_compile_definitions(FMT_HEADER_ONLY)
-
-# DEFINE UNITY_2021
-add_compile_definitions(UNITY_2021)
-
-# recursively get all src files
-file(GLOB_RECURSE cpp_file_list ${SOURCE_DIR}/*.cpp)
-file(GLOB_RECURSE c_file_list ${SOURCE_DIR}/*.c)
-
-# add all src files to compile
-add_library(
-    ${COMPILE_ID}
-    SHARED
-    ${cpp_file_list}
-    ${c_file_list}
-    ${CMAKE_SOURCE_DIR}/src/SongProto.pb.cc # it ends in .cc so add it manually
+include(cmake/qpm-toolchain.cmake)
+file(GLOB_RECURSE sources CONFIGURE_DEPENDS src/*.c src/*.cpp src/*.cc)
+add_library(songdetails SHARED ${sources})
+target_include_directories(songdetails PRIVATE include shared src)
+target_compile_definitions(songdetails PRIVATE VERSION="${PACKAGE_VERSION}")
+target_compile_options(songdetails PRIVATE -frtti -fexceptions)
+target_link_options(songdetails PRIVATE -Wl,--exclude-libs,ALL -Wl,--no-undefined)
+set_target_properties(songdetails PROPERTIES
+    INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
+    INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON
+    INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON
 )
-
-target_include_directories(${COMPILE_ID} PRIVATE "${VCPKG_ROOT}/installed/arm64-android/include")
-
 find_package(unofficial-brotli CONFIG REQUIRED)
-find_package(protobuf CONFIG REQUIRED)
+find_package(Protobuf CONFIG REQUIRED)
+target_link_libraries(songdetails PRIVATE log z unofficial::brotli::brotlidec protobuf::libprotobuf)
+qpm_apply_toolchain(songdetails)
 
-# add src dir as include dir
-target_include_directories(${COMPILE_ID} PRIVATE ${SOURCE_DIR})
-# add include dir as include dir
-target_include_directories(${COMPILE_ID} PRIVATE ${INCLUDE_DIR})
-# add shared dir as include dir
-target_include_directories(${COMPILE_ID} PUBLIC ${SHARED_DIR})
-
-target_include_directories(${COMPILE_ID} PRIVATE ${EXTERN_DIR}/includes)
-target_include_directories(${COMPILE_ID} SYSTEM PRIVATE ${EXTERN_DIR}/includes/libil2cpp/il2cpp/libil2cpp)
-target_include_directories(${COMPILE_ID} SYSTEM PRIVATE ${EXTERN_DIR}/includes/fmt/fmt/include/)
-
-target_link_libraries(
-    ${COMPILE_ID}
-    PRIVATE
-    -llog
-    -lz
-    unofficial::brotli::brotlidec
-    protobuf::libprotobuf
-    ${EXTERN_DIR}/libs/libcurl.a
-    ${EXTERN_DIR}/libs/libpaper2_scotland2.so
+add_custom_command(TARGET songdetails POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:songdetails>/debug"
+    COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:songdetails>" "$<TARGET_FILE_DIR:songdetails>/debug/"
+    COMMAND "${CMAKE_STRIP}" --strip-all "$<TARGET_FILE:songdetails>"
+    VERBATIM
 )
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_STRIP} -g -S -d --strip-all
-            "lib${COMPILE_ID}.so" -o "stripped_lib${COMPILE_ID}.so"
-            COMMENT "Strip debug symbols done on final binary.")
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory debug
-        COMMENT "Make directory for debug symbols"
-        )
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E rename lib${COMPILE_ID}.so debug/lib${COMPILE_ID}.so
-            COMMENT "Rename the lib to debug_ since it has debug symbols"
-            )
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E rename stripped_lib${COMPILE_ID}.so lib${COMPILE_ID}.so
-            COMMENT "Rename the stripped lib to regular"
-            )
-
-foreach(so_file ${so_list})
-    cmake_path(GET so_file FILENAME file)
-
-    add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy ${so_file} debug/${file}
-        COMMENT "Copy so files for ndk stack"
-    )
-
-    add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-            COMMAND ${CMAKE_STRIP} -g -S -d --strip-all ${so_file} -o ${file}
-            COMMENT "Strip debug symbols from the dependencies")
-endforeach()
-
-foreach(a_file ${a_list})
-cmake_path(GET a_file FILENAME file)
-
-add_custom_command(TARGET ${COMPILE_ID} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy ${a_file} debug/${file}
-    COMMENT "Copy a files for ndk stack")
-endforeach()

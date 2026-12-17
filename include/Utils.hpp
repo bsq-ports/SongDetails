@@ -9,8 +9,8 @@
 #include <unordered_map>
 #include <vector>
 
-#include "libcurl/shared/curl.h"
-#include "libcurl/shared/easy.h"
+#include "libcurl/curl.h"
+#include "libcurl/easy.h"
 
 namespace SongDetailsCache {
     class HexUtil {

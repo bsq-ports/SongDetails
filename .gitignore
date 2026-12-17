@@ -1,7 +1,5 @@
 build/
 extern/
-extern.cmake
-qpm_defines.cmake
 tombstone_*
 *.log
 mod.json
@@ -9,8 +7,16 @@ mod.json
 *.psd
 *.~cpp
 *.~hpp
+/vcpkg/
 vcpkg_installed/
 cmake-build-debug/
 .idea/
 ndkpath.txt
 .cache/
+
+# QPM2
+qpm.settings.json
+*.qpkg
+toolchain.json
+!qpm2.json
+!qpm2.shared.json
