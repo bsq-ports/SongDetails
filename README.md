@@ -16,7 +16,9 @@ qpm2 qpkg --no-build song-details.qpkg
 ```
 
 QPM2 selects Android NDK 30. CMake uses the same NDK to install the Protobuf
-and Brotli versions from `vcpkg.json` for `arm64-android`. The first build can
+and Brotli versions pinned by the `vcpkg.json` baseline for `arm64-android`.
+Use a vcpkg checkout that includes that baseline. CMake runs the matching host
+`protoc` to generate C++ from `include/SongProto.proto`. The first build can
 take several minutes.
 
 - `SongDetails.qmod` contains the stripped library and declares libcurl and Paper as runtime dependencies.

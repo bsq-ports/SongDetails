@@ -49,6 +49,20 @@ set_target_properties(songdetails PROPERTIES
 )
 find_package(unofficial-brotli CONFIG REQUIRED)
 find_package(Protobuf CONFIG REQUIRED)
+
+# Generate with the host protoc from the same vcpkg baseline as the Android runtime.
+add_custom_command(
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/SongProto.pb.cc" "${CMAKE_CURRENT_BINARY_DIR}/SongProto.pb.h"
+    COMMAND "${Protobuf_PROTOC_EXECUTABLE}"
+            "--cpp_out=${CMAKE_CURRENT_BINARY_DIR}"
+            "--proto_path=${CMAKE_CURRENT_SOURCE_DIR}/include"
+            "${CMAKE_CURRENT_SOURCE_DIR}/include/SongProto.proto"
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/SongProto.proto" "${Protobuf_PROTOC_EXECUTABLE}"
+    VERBATIM
+)
+target_sources(songdetails PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/SongProto.pb.cc")
+target_include_directories(songdetails PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
 target_link_libraries(songdetails PRIVATE log z unofficial::brotli::brotlidec protobuf::libprotobuf)
 qpm_apply_toolchain(songdetails)
 
