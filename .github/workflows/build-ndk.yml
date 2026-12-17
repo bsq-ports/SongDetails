@@ -23,8 +23,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
     steps:
     - uses: actions/checkout@v7
     - uses: seanmiddleditch/gha-setup-ninja@v5
@@ -56,17 +54,8 @@ jobs:
         version: ${{ steps.version.outputs.VERSION }}
         tag: ${{ github.ref_name }}
 
-    - name: Checkout vcpkg with the port history required by vcpkg.json
-      uses: actions/checkout@v7
-      with:
-        repository: microsoft/vcpkg
-        ref: 0cb95c860ea83aafc1b24350510b30dec535989a
-        path: vcpkg
-        fetch-depth: 0
-        persist-credentials: false
-
-    - name: Bootstrap vcpkg
-      run: "$VCPKG_ROOT/bootstrap-vcpkg.sh -disableMetrics"
+    - name: Configure vcpkg
+      run: echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
 
     - name: Cache vcpkg binaries
       uses: actions/cache@v4
