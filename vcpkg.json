@@ -1,4 +1,4 @@
 {
   "dependencies": ["protobuf", "brotli"],
-  "builtin-baseline": "912a0edc0f3735364dbb855ee0eb6b69418fdf5f"
+  "builtin-baseline": "214e3655d3430cdef077aa0589f4861579a791bb"
 }
