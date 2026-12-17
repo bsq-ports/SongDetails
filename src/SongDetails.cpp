@@ -3,6 +3,8 @@
 #include "Data/DataGetter.hpp"
 #include "Data/SongDetailsContainer.hpp"
 
+#include <thread>
+
 namespace SongDetailsCache {
     SongDetails SongDetails::instance{};
     BSHookUtils::UnorderedEventCallback<> SongDetails::dataAvailableOrUpdated;

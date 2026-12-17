@@ -1,14 +1,4 @@
 {
-    "dependencies": ["protobuf", "brotli"],
-    "overrides": [
-        {
-            "name": "protobuf",
-            "version": "3.21.12"
-        },
-        {
-            "name": "brotli",
-            "version": "1.1.0"
-        }
-    ],
-    "builtin-baseline": "198d68dbcc6c907cb3d0b9b1d93c3df6ecf93c62"
+  "dependencies": ["protobuf", "brotli"],
+  "builtin-baseline": "214e3655d3430cdef077aa0589f4861579a791bb"
 }

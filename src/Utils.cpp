@@ -207,8 +207,8 @@ namespace SongDetailsCache {
             !setOption(CURLOPT_MAXFILESIZE_LARGE, static_cast<curl_off_t>(MAX_WEB_RESPONSE_SIZE)) ||
             !setOption(CURLOPT_FOLLOWLOCATION, 1L) ||
             !setOption(CURLOPT_MAXREDIRS, 5L) ||
-            !setOption(CURLOPT_PROTOCOLS, static_cast<long>(CURLPROTO_HTTPS)) ||
-            !setOption(CURLOPT_REDIR_PROTOCOLS, static_cast<long>(CURLPROTO_HTTPS)) ||
+            !setOption(CURLOPT_PROTOCOLS_STR, "https") ||
+            !setOption(CURLOPT_REDIR_PROTOCOLS_STR, "https") ||
             !setOption(CURLOPT_WRITEFUNCTION, CurlWriteCallback) ||
             !setOption(CURLOPT_WRITEDATA, &contentTarget) ||
             !setOption(CURLOPT_HEADERFUNCTION, CurlWriteCallback) ||
