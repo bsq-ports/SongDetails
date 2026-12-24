@@ -3,7 +3,7 @@
   "config": {
     "configVersion": "2.0.0",
     "id": "song-details",
-    "version": "1.0.5",
+    "version": "2.0.1",
     "additionalData": {
       "description": "",
       "author": "",
@@ -46,12 +46,12 @@
       "id": "song-details"
     },
     "dependencies": {
-      "libcurl": {
-        "versionRange": "^8.23.0",
+      "paper2_scotland2": {
+        "versionRange": "^4.9.0",
         "qmod": "required"
       },
-      "paper2_scotland2": {
-        "versionRange": "^4.8.1",
+      "libcurl": {
+        "versionRange": "^8.23.0",
         "qmod": "required"
       }
     },
@@ -75,8 +75,8 @@
       "restoredEnv": {}
     },
     "paper2_scotland2": {
-      "restoredVersion": "4.8.1",
-      "qpkgChecksum": "da6439e3f0f09384cdcf95ee5329ad990ae8d0f96b0e661b093231a955b21f75",
+      "restoredVersion": "4.9.0",
+      "qpkgChecksum": "89c71c75d4c1a000807d7201a7cae8f9e850e5e2ee721398db1e25e035df02fc",
       "restoredBinaries": [
         "build/arm64-v8a/libpaper2_scotland2.so"
       ],

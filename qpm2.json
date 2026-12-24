@@ -1,7 +1,7 @@
 {
   "configVersion": "2.0.0",
   "id": "song-details",
-  "version": "1.0.5",
+  "version": "2.0.1",
   "additionalData": {
     "url": "https://github.com/bsq-ports/SongDetails"
   },
@@ -46,7 +46,7 @@
       "qmod": "required"
     },
     "paper2_scotland2": {
-      "versionRange": "^4.8.1",
+      "versionRange": "^4.9.0",
       "qmod": "required"
     }
   },
